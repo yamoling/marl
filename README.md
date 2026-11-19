@@ -21,6 +21,51 @@ Check the examples in the `examples` folder. You can also have a look at more co
 $ python src/create_experiments.py --run
 ```
 
+### Using a Claude Code subscription from an LLM agent
+
+Run `claude setup-token` and set `CLAUDE_CODE_OAUTH_TOKEN` in the proxy's environment, then start it:
+
+```bash
+uv run python scripts/subscription_proxy.py claude
+```
+
+The proxy can also reuse an existing `~/.config/claude-oauth-proxy/token` file. It listens only on `127.0.0.1:4321` (change the port with `--port`). For MARL's `LLMConfig("anthropic", "claude-haiku-4-5")`, set these in `.env` or in the agent's environment:
+
+```dotenv
+ANTHROPIC_BASE_URL=http://127.0.0.1:4321/v1
+ANTHROPIC_API_KEY=local-proxy
+```
+
+The API key is a placeholder; the proxy does not forward it. Prompts are sent to Anthropic using the setup token. This is an unofficial Claude Code OAuth integration, so Anthropic may restrict it or change what it accepts.
+
+### Using Mistral Vibe or Codex subscriptions from an LLM agent
+
+Sign in to `vibe` in the browser, or run `codex login` and choose ChatGPT with file-backed credentials. Start the proxy for each provider you want, in separate terminals:
+
+```bash
+uv run python scripts/subscription_proxy.py vibe    # 127.0.0.1:4322
+uv run python scripts/subscription_proxy.py codex   # 127.0.0.1:4323
+```
+
+Then set the relevant pair in the agent's environment or `.env`:
+
+```dotenv
+MISTRAL_BASE_URL=http://127.0.0.1:4322/v1
+MISTRAL_API_KEY=local-proxy
+OPENAI_BASE_URL=http://127.0.0.1:4323/v1
+OPENAI_API_KEY=local-proxy
+```
+
+Use `LLMConfig("mistral", "mistral-vibe-cli-latest")` for Vibe, or `LLMConfig("openai", "gpt-6.2-sol")` for Codex, substituting a model available on your account if needed. Vibe uses the credential saved by the CLI (or `VIBE_PROXY_TOKEN` in the proxy process); Codex reads `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`). Refresh an expired Codex login through the CLI. Neither proxy forwards the client's placeholder key or runs coding tools. Both support non-streaming text chat only; the Codex proxy uses a private endpoint and does not apply Chat Completions sampling or output-length settings.
+
+To smoke-test the running proxies, send one real `Hello` per provider (uses subscription quota):
+
+```bash
+RUN_LIVE_LLM_TESTS=1 uv run pytest -q tests/test_llm_proxy_live.py
+```
+
+Use `-k claude`, `-k vibe`, or `-k codex` to test one provider. If needed, set `<PROVIDER>_PROXY_TEST_URL` (including `/v1`) or `<PROVIDER>_PROXY_TEST_MODEL`, where `<PROVIDER>` is `CLAUDE`, `VIBE`, or `CODEX`.
+
 ### Checking results
 
 #### Logs

@@ -8,6 +8,7 @@ dependencies = [
   "cachetools>=7.1.1",
   "critdd",
   "fastapi>=0.135.2",
+  "httpx>=0.28",
   "jupyterlab>=4.3.4",
   "laser-learning-environment>=2.13",
   "marimo>=0.23",

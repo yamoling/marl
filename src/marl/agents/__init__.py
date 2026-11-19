@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from .llm_agent import LLMAgent
 from .option_agent import OptionAgent
 from .qlearning import DQNAgent, QAgent
 from .random_agent import RandomAgent, RandomOneHot
@@ -25,6 +26,7 @@ __all__ = [
     "DiscreteAgent",
     "DiscreteOneHotAgent",
     "HavenAgent",
+    "LLMAgent",
     "OptionAgent",
     "QAgent",
     "RandomAgent",
