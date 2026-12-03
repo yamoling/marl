@@ -48,6 +48,8 @@ export const EpisodeSchema = z.object({
     z.array(z.array(z.number())),
     // Array of 3D states
     z.array(z.array(z.array(z.array(z.number())))),
+    // Array of 4D states (e.g. LLE `perspective`: (C, H, W, D))
+    z.array(z.array(z.array(z.array(z.array(z.number()))))),
   ]),
   all_states_extras: z.number().array().array(),
   episode_len: z.number(),
